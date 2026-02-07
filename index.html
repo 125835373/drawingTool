@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线抽签工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .sync-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .sync-status.connected {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .sync-status.disconnected {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.disconnected {
+            background: #f44336;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .left-section {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .right-section {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .team-section {
+            margin-bottom: 30px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .team-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .team-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .team-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .team-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .team-members {
+            display: none;
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .team-members.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .member-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .member-item:hover {
+            border-color: #667eea;
+        }
+
+        .member-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .member-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .member-item .name {
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .input-section {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .input-row {
+                flex-direction: column;
+            }
+
+            .input-row .btn {
+                width: 100%;
+            }
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-add {
+            background: #4CAF50;
+            color: white;
+            width: 100px;
+        }
+
+        .btn-add:hover {
+            background: #45a049;
+        }
+
+        .btn-clear {
+            background: #f44336;
+            color: white;
+            width: 100px;
+        }
+
+        .btn-clear:hover {
+            background: #da190b;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            width: 100px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-sync {
+            background: #2196F3;
+            color: white;
+            width: 100px;
+        }
+
+        .btn-sync:hover {
+            background: #1976D2;
+        }
+
+        .options-section {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .options-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .options-count {
+            font-size: 14px;
+            color: #666;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .options-list {
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            animation: slideIn 0.3s;
+        }
+
+        .option-item .index {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .option-item .content {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .option-item .user-info {
+            font-size: 12px;
+            color: #999;
+            margin-right: 10px;
+        }
+
+        .option-item .remove {
+            width: 30px;
+            height: 30px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .option-item .remove:hover {
+            transform: scale(1.1);
+        }
+
+        .draw-section {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .draw-controls {
+            margin-bottom: 20px;
+        }
+
+        .room-section {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .room-section h4 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .room-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .room-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #2196F3;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .result-section {
+            min-height: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .result-card {
+            width: 90px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            animation: cardAppear 0.5s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-card .card-index {
+            width: 22px;
+            height: 22px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .result-card .card-content {
+            font-size: 13px;
+            text-align: center;
+            padding: 5px;
+            word-break: break-all;
+        }
+
+        @media (max-width: 480px) {
+            .result-card {
+                width: 70px;
+                height: 100px;
+            }
+
+            .result-card .card-content {
+                font-size: 11px;
+                padding: 3px;
+            }
+        }
+
+        .empty-result {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 250px;
+            color: #999;
+        }
+
+        .empty-result i {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        /* 遮罩层 */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .overlay.show {
+            display: flex;
+        }
+
+        .draw-animation {
+            position: relative;
+            width: 300px;
+            height: 400px;
+        }
+
+        .deck {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .card.shuffling {
+            animation: shuffle 0.3s ease-in-out;
+        }
+
+        .card.drawing {
+            animation: drawCard 0.6s ease-out forwards;
+        }
+
+        .card.drawn {
+            animation: drawnCard 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: scale(0.5) rotateY(180deg); }
+            to { opacity: 1; transform: scale(1) rotateY(0); }
+        }
+
+        @keyframes shuffle {
+            0% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(-5deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        @keyframes drawCard {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(400px); opacity: 0; }
+        }
+
+        @keyframes drawnCard {
+            0% { transform: scale(0.5) translateY(-100px); opacity: 0; }
+            50% { transform: scale(1.2) translateY(0); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .draw-status {
+            color: white;
+            font-size: 24px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .draw-progress {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 600px;
+        }
+
+        .drawn-card-mini {
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            text-align: center;
+            padding: 5px;
+            animation: cardAppear 0.5s;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .clear-team {
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .clear-team:hover {
+            color: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .left-section, .right-section {
+                min-width: 100%;
+            }
+
+            .sync-status {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+        }
+
+        /* 配置面板 */
+        .config-panel {
+            display: none;
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .config-panel.show {
+            display: block;
+        }
+
+        .config-panel h4 {
+            color: #e65100;
+            margin-bottom: 15px;
+        }
+
+        .config-item {
+            margin-bottom: 15px;
+        }
+
+        .config-item label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .config-item input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ff9800;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .config-note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 在线抽签工具</h1>
+            <p>团队协作 | 随机抽取 | 公平公正</p>
+            <div class="sync-status disconnected" id="sync-status">
+                <div class="status-dot disconnected" id="status-dot"></div>
+                <span id="status-text">未连接</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-section">
+                <!-- 同步配置 -->
+                <div class="room-section">
+                    <h4>🔗 多人实时同步</h4>
+                    <div class="room-info">
+                        <input type="text" class="room-input" id="room-id" placeholder="输入房间ID（如：20260206-lottery）">
+                        <button class="btn btn-sync" onclick="connectToRoom()">连接房间</button>
+                    </div>
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                        💡 提示：所有参与者输入相同的房间ID即可实时同步选项
+                    </p>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button style="flex: 1; font-size: 12px; background: none; border: none; color: #2196F3; cursor: pointer;" onclick="toggleConfig()">
+                            ⚙️ 配置API Key
+                        </button>
+                        <button style="flex: 1; font-size: 12px; background: none; border: none; color: #4CAF50; cursor: pointer;" onclick="showQRCode()">
+                            📱 生成二维码
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 配置面板 -->
+                <div class="config-panel" id="config-panel">
+                    <h4>PieSocket API配置</h4>
+                    <div class="config-item">
+                        <label>Cluster ID</label>
+                        <input type="text" id="config-cluster" placeholder="例如：us1">
+                        <p class="config-note">在PieSocket控制台获取</p>
+                    </div>
+                    <div class="config-item">
+                        <label>API Key</label>
+                        <input type="text" id="config-key" placeholder="例如：xxxxxx">
+                        <p class="config-note">在PieSocket控制台获取</p>
+                    </div>
+                    <div class="config-item">
+                        <label>Channel ID</label>
+                        <input type="text" id="config-channel" placeholder="例如：1" value="1">
+                        <p class="config-note">频道ID，默认使用频道1</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="saveConfig()" style="flex:1;">保存配置</button>
+                        <button class="btn btn-secondary" onclick="toggleConfig()">关闭</button>
+                    </div>
+                    <p style="font-size: 12px; color: #666; margin-top: 15px;">
+                        🔗 <a href="https://www.piesocket.com/" target="_blank" style="color: #2196F3;">点击注册PieSocket获取免费API Key</a>
+                    </p>
+                </div>
+
+                <!-- 团队选择区 -->
+                <div class="team-section">
+                    <div class="section-title">
+                        <span>👥 团队快捷选择</span>
+                    </div>
+                    <div class="team-grid">
+                        <div class="team-btn" data-team="product">产品组</div>
+                        <div class="team-btn" data-team="develop">研发组</div>
+                        <div class="team-btn" data-team="project">项目组</div>
+                    </div>
+
+                    <div class="team-members" id="product-members">
+                        <div class="options-header">
+                            <span>产品组成员</span>
+                            <span class="clear-team" onclick="clearTeam('product')">清空</span>
+                        </div>
+                        <div class="member-grid" id="product-grid"></div>
+                    </div>
+
+                    <div class="team-members" id="develop-members">
+                        <div class="options-header">
+                            <span>研发组成员</span>
+                            <span class="clear-team" onclick="clearTeam('develop')">清空</span>
+                        </div>
+                        <div class="member-grid" id="develop-grid"></div>
+                    </div>
+
+                    <div class="team-members" id="project-members">
+                        <div class="options-header">
+                            <span>项目组成员</span>
+                            <span class="clear-team" onclick="clearTeam('project')">清空</span>
+                        </div>
+                        <div class="member-grid" id="project-grid"></div>
+                    </div>
+                </div>
+
+                <!-- 手动输入区 -->
+                <div class="input-section">
+                    <div class="section-title">✏️ 手动添加选项</div>
+                    <div class="input-group">
+                        <input type="text" id="manual-input" placeholder="输入选项内容，按回车或点击添加按钮">
+                    </div>
+                    <div class="input-row">
+                        <button class="btn btn-add" onclick="addManualOption()">添加</button>
+                        <button class="btn btn-secondary" onclick="clearInput()">清空</button>
+                    </div>
+                </div>
+
+                <!-- 选项列表区 -->
+                <div class="options-section">
+                    <div class="options-header">
+                        <span>📋 选项列表</span>
+                        <span class="options-count" id="options-count">0 个选项</span>
+                    </div>
+                    <div class="options-list" id="options-list">
+                        <div class="empty-result">
+                            <i>📭</i>
+                            <p>暂无选项</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button class="btn btn-clear" onclick="clearAllOptions()">清空所有</button>
+                        <button class="btn btn-sync" onclick="syncOptions()">同步数据</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <!-- 消息提示 -->
+                <div class="success-message" id="success-message"></div>
+                <div class="error-message" id="error-message"></div>
+
+                <!-- 抽签控制区 -->
+                <div class="draw-section">
+                    <div class="section-title">🎯 抽签设置</div>
+                    <div class="input-group">
+                        <label>抽取数量</label>
+                        <input type="number" id="draw-count" placeholder="输入要抽取的数量" min="1">
+                    </div>
+                    <div class="draw-controls">
+                        <button class="btn btn-primary" onclick="startDraw()">开始抽签</button>
+                    </div>
+                </div>
+
+                <!-- 结果展示区 -->
+                <div class="result-section">
+                    <div class="result-title">📊 抽签结果</div>
+                    <div class="result-cards" id="result-cards">
+                        <div class="empty-result">
+                            <i>🎁</i>
+                            <p>等待抽签...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 抽签动画遮罩层 -->
+    <div class="overlay" id="overlay">
+        <div class="draw-animation" id="draw-animation"></div>
+        <div class="draw-status" id="draw-status">正在抽签...</div>
+        <div class="draw-progress" id="draw-progress"></div>
+    </div>
+
+    <script>
+        // ========== PieSocket配置 ==========
+        // 免费API配置
+        let piesocketConfig = {
+            cluster: 'blr2',
+            key: 'eJBsVVbru5zjJ8Qm5yGkL8bu4pKyqP62vsq9pCPg',
+            channel: 1,
+            notifySelf: true
+        };
+
+        // ========== WebSocket连接 ==========
+        let websocket = null;
+        let currentRoomId = '';
+        let currentUserId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let isConnected = false;
+
+        // 心跳和重连机制
+        let heartbeatInterval = null;
+        let reconnectInterval = null;
+        let reconnectAttempts = 0;
+        let maxReconnectAttempts = 10;
+        let reconnectDelay = 3000; // 初始重连延迟3秒
+
+        // 团队数据
+        const teams = {
+            product: ['杭晨', '徐梅梅', '洪海波', '李佳培', '冯雷', '徐海燕', '徐颖异'],
+            develop: ['程蕲', '陶都', '锁友', '杜永伍', '高大奎', '赵大暑', '于沈烨', '李瑞', '林家欣', '李良俊'],
+            project: ['李奥', '鞠春泉', '李明明', '刘云鹏', '刘振宇', '谈慈', '刘芳秀', '高涵', '兰博文', '杨轩', '钱艾明', '吕哲祺', '赵富扬', '曹佳岱', '周志辉', '卓祥芝', '阚雪伟', '李晖']
+        };
+
+        // 当前选项列表
+        let options = [];
+        // 团队选中状态
+        let teamStates = {
+            product: { active: false, members: {} },
+            develop: { active: false, members: {} },
+            project: { active: false, members: {} }
+        };
+
+        // 初始化
+        function init() {
+            renderTeamMembers();
+            bindEvents();
+            loadConfig();
+
+            // 检查URL中是否有房间ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            if (roomFromUrl) {
+                document.getElementById('room-id').value = roomFromUrl;
+                connectToRoom();
+            }
+        }
+
+        // 加载配置
+        function loadConfig() {
+            document.getElementById('config-cluster').value = piesocketConfig.cluster;
+            document.getElementById('config-key').value = piesocketConfig.key;
+            document.getElementById('config-channel').value = piesocketConfig.channel;
+        }
+
+        // 切换配置面板
+        function toggleConfig() {
+            document.getElementById('config-panel').classList.toggle('show');
+        }
+
+        // 保存配置
+        function saveConfig() {
+            const cluster = document.getElementById('config-cluster').value.trim();
+            const key = document.getElementById('config-key').value.trim();
+            const channel = parseInt(document.getElementById('config-channel').value) || 1;
+
+            if (!key) {
+                showError('请输入API Key');
+                return;
+            }
+
+            piesocketConfig = { cluster, key, channel };
+
+            // 保存到本地存储
+            localStorage.setItem('piesocket_cluster', cluster);
+            localStorage.setItem('piesocket_key', key);
+            localStorage.setItem('piesocket_channel', channel);
+
+            showSuccess('配置已保存！');
+
+            // 如果已连接房间，重新连接
+            if (currentRoomId) {
+                connectToRoom();
+            }
+
+            toggleConfig();
+        }
+
+        // 连接到房间
+        function connectToRoom() {
+            const roomId = document.getElementById('room-id').value.trim();
+
+            if (!roomId) {
+                showError('请输入房间ID');
+                return;
+            }
+
+            if (!piesocketConfig.key) {
+                showError('请先配置PieSocket API Key');
+                toggleConfig();
+                return;
+            }
+
+            currentRoomId = roomId;
+
+            // 清除现有的重连定时器
+            clearReconnect();
+
+            // 关闭现有连接
+            if (websocket) {
+                websocket.close();
+            }
+
+            try {
+                // PieSocket WebSocket连接 - 使用正确的URL格式
+                const wsUrl = `wss://free.blr2.piesocket.com/v3/1?api_key=eJBsVVbru5zjJ8Qm5yGkL8bu4pKyqP62vsq9pCPg&notify_self=1`;
+                websocket = new WebSocket(wsUrl);
+
+                websocket.onopen = function() {
+                    isConnected = true;
+                    reconnectAttempts = 0;
+                    updateSyncStatus(true);
+                    showSuccess('已连接到房间：' + roomId);
+
+                    // 启动心跳检测
+                    startHeartbeat();
+
+                    // 广播加入房间消息
+                    broadcast({
+                        type: 'join',
+                        roomId: roomId,
+                        userId: currentUserId,
+                        timestamp: Date.now()
+                    });
+
+                    // 请求当前选项列表
+                    broadcast({
+                        type: 'request_options',
+                        roomId: roomId,
+                        userId: currentUserId,
+                        timestamp: Date.now()
+                    });
+                };
+
+                websocket.onmessage = function(event) {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleMessage(message);
+                    } catch (e) {
+                        console.error('消息解析失败:', e);
+                    }
+                };
+
+                websocket.onerror = function(error) {
+                    console.error('WebSocket错误:', error);
+                    isConnected = false;
+                    updateSyncStatus(false);
+                    showError('连接失败，请检查网络连接');
+                };
+
+                websocket.onclose = function() {
+                    isConnected = false;
+                    updateSyncStatus(false);
+                    stopHeartbeat();
+
+                    // 尝试重连
+                    attemptReconnect();
+                };
+
+            } catch (error) {
+                console.error('连接错误:', error);
+                showError('连接失败：' + error.message);
+            }
+        }
+
+        // 启动心跳检测
+        function startHeartbeat() {
+            stopHeartbeat(); // 清除现有心跳
+
+            heartbeatInterval = setInterval(() => {
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(JSON.stringify({
+                        type: 'heartbeat',
+                        userId: currentUserId,
+                        timestamp: Date.now()
+                    }));
+                }
+            }, 30000); // 每30秒发送一次心跳
+        }
+
+        // 停止心跳检测
+        function stopHeartbeat() {
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        }
+
+        // 尝试重连
+        function attemptReconnect() {
+            if (reconnectAttempts >= maxReconnectAttempts) {
+                showError('重连失败，请手动重新连接');
+                return;
+            }
+
+            reconnectAttempts++;
+            const delay = reconnectDelay * Math.pow(1.5, reconnectAttempts - 1); // 指数退避
+
+            console.log(`第 ${reconnectAttempts} 次尝试重连，延迟 ${Math.round(delay / 1000)} 秒...`);
+
+            reconnectInterval = setTimeout(() => {
+                if (!isConnected && currentRoomId) {
+                    showSuccess(`正在重连... (${reconnectAttempts}/${maxReconnectAttempts})`);
+                    connectToRoom();
+                }
+            }, delay);
+        }
+
+        // 清除重连定时器
+        function clearReconnect() {
+            if (reconnectInterval) {
+                clearTimeout(reconnectInterval);
+                reconnectInterval = null;
+            }
+        }
+
+        // 更新同步状态
+        function updateSyncStatus(connected) {
+            const statusDiv = document.getElementById('sync-status');
+            const dotDiv = document.getElementById('status-dot');
+            const textDiv = document.getElementById('status-text');
+
+            if (connected) {
+                statusDiv.classList.remove('disconnected');
+                statusDiv.classList.add('connected');
+                dotDiv.classList.remove('disconnected');
+                textDiv.textContent = '已同步';
+            } else {
+                statusDiv.classList.remove('connected');
+                statusDiv.classList.add('disconnected');
+                dotDiv.classList.add('disconnected');
+                textDiv.textContent = '未连接';
+            }
+        }
+
+        // 处理收到的消息
+        function handleMessage(message) {
+            // 忽略自己发送的消息
+            if (message.userId === currentUserId) {
+                return;
+            }
+
+            // 只处理同一房间的消息
+            if (message.roomId !== currentRoomId) {
+                return;
+            }
+
+            switch (message.type) {
+                case 'add_option':
+                    if (!options.includes(message.option)) {
+                        options.push(message.option);
+                        renderOptions();
+                        showSuccess(`${message.userName || '用户'} 添加了选项: ${message.option}`);
+                    }
+                    break;
+
+                case 'remove_option':
+                    const index = options.indexOf(message.option);
+                    if (index > -1) {
+                        options.splice(index, 1);
+                        renderOptions();
+                        showSuccess(`${message.userName || '用户'} 移除了选项: ${message.option}`);
+                    }
+                    break;
+
+                case 'clear_options':
+                    options = [];
+                    renderOptions();
+                    showSuccess(`${message.userName || '用户'} 清空了所有选项`);
+                    break;
+
+                case 'sync_options':
+                    if (message.options && Array.isArray(message.options)) {
+                        options = [...new Set([...options, ...message.options])];
+                        renderOptions();
+                        showSuccess(`已同步 ${message.options.length} 个选项`);
+                    }
+                    break;
+
+                case 'request_options':
+                    // 响应选项请求
+                    if (options.length > 0) {
+                        broadcast({
+                            type: 'sync_options',
+                            roomId: currentRoomId,
+                            userId: currentUserId,
+                            options: options,
+                            timestamp: Date.now()
+                        });
+                    }
+                    break;
+
+                case 'join':
+                    console.log(`用户 ${message.userId} 加入了房间`);
+                    break;
+
+                case 'draw_result':
+                    // 显示抽签结果通知
+                    showSuccess(message.userName ? `${message.userName} 完成了抽签` : '有人完成了抽签');
+                    // 可以选择性地显示抽签结果
+                    console.log('抽签结果:', message.results);
+                    break;
+            }
+        }
+
+        // 广播消息
+        function broadcast(message) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            try {
+                websocket.send(JSON.stringify(message));
+            } catch (error) {
+                console.error('发送消息失败:', error);
+            }
+        }
+
+        // 同步选项数据
+        function syncOptions() {
+            if (!isConnected) {
+                showError('请先连接到房间');
+                return;
+            }
+
+            broadcast({
+                type: 'sync_options',
+                roomId: currentRoomId,
+                userId: currentUserId,
+                options: options,
+                timestamp: Date.now()
+            });
+
+            showSuccess('已发送同步请求');
+        }
+
+        // 渲染团队成员
+        function renderTeamMembers() {
+            for (let teamId in teams) {
+                const grid = document.getElementById(`${teamId}-grid`);
+                grid.innerHTML = '';
+                teams[teamId].forEach(member => {
+                    const div = document.createElement('div');
+                    div.className = 'member-item';
+                    div.dataset.team = teamId;
+                    div.dataset.member = member;
+                    div.innerHTML = `
+                        <input type="checkbox" ${teamStates[teamId].members[member] ? 'checked' : ''}>
+                        <span class="name">${member}</span>
+                    `;
+                    div.onclick = (e) => toggleMember(teamId, member, e);
+                    grid.appendChild(div);
+                });
+            }
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 团队按钮点击
+            document.querySelectorAll('.team-btn').forEach(btn => {
+                btn.onclick = () => toggleTeam(btn.dataset.team);
+            });
+
+            // 手动输入回车事件
+            document.getElementById('manual-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addManualOption();
+                }
+            });
+        }
+
+        // 切换团队选中状态
+        function toggleTeam(teamId) {
+            const team = teamStates[teamId];
+            const btn = document.querySelector(`.team-btn[data-team="${teamId}"]`);
+            const membersDiv = document.getElementById(`${teamId}-members`);
+
+            if (team.active) {
+                // 取消选中整个团队
+                team.active = false;
+                btn.classList.remove('active');
+                membersDiv.classList.remove('show');
+
+                // 取消选中所有成员
+                teams[teamId].forEach(member => {
+                    if (team.members[member]) {
+                        team.members[member] = false;
+                        removeOptionSync(member);
+                    }
+                });
+
+                // 更新UI
+                updateMemberCheckbox(teamId);
+                renderOptions();
+            } else {
+                // 选中整个团队
+                team.active = true;
+                btn.classList.add('active');
+                membersDiv.classList.add('show');
+
+                // 选中所有成员
+                teams[teamId].forEach(member => {
+                    if (!team.members[member]) {
+                        team.members[member] = true;
+                        addOptionSync(member);
+                    }
+                });
+
+                // 更新UI
+                updateMemberCheckbox(teamId);
+                renderOptions();
+            }
+        }
+
+        // 切换成员选中状态
+        function toggleMember(teamId, member, event) {
+            // 防止点击checkbox时触发两次
+            if (event.target.tagName === 'INPUT') {
+                event.stopPropagation();
+            }
+
+            const team = teamStates[teamId];
+            const memberEl = document.querySelector(`.member-item[data-team="${teamId}"][data-member="${member}"]`);
+            const checkbox = memberEl.querySelector('input[type="checkbox"]');
+
+            if (team.members[member]) {
+                // 取消选中
+                team.members[member] = false;
+                checkbox.checked = false;
+                memberEl.classList.remove('active');
+                removeOptionSync(member);
+
+                // 检查团队是否还有选中的成员
+                const hasSelected = teams[teamId].some(m => team.members[m]);
+                if (!hasSelected) {
+                    team.active = false;
+                    document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.remove('active');
+                    document.getElementById(`${teamId}-members`).classList.remove('show');
+                }
+            } else {
+                // 选中
+                team.members[member] = true;
+                checkbox.checked = true;
+                memberEl.classList.add('active');
+                addOptionSync(member);
+
+                // 激活团队
+                team.active = true;
+                document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.add('active');
+                document.getElementById(`${teamId}-members`).classList.add('show');
+            }
+
+            renderOptions();
+        }
+
+        // 更新成员复选框状态
+        function updateMemberCheckbox(teamId) {
+            const team = teamStates[teamId];
+            document.querySelectorAll(`.member-item[data-team="${teamId}"]`).forEach(item => {
+                const member = item.dataset.member;
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                checkbox.checked = team.members[member];
+                if (team.members[member]) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // 清空团队
+        function clearTeam(teamId) {
+            const team = teamStates[teamId];
+
+            // 取消选中所有成员
+            teams[teamId].forEach(member => {
+                if (team.members[member]) {
+                    team.members[member] = false;
+                    removeOptionSync(member);
+                }
+            });
+
+            // 取消团队激活状态
+            team.active = false;
+            document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.remove('active');
+            document.getElementById(`${teamId}-members`).classList.remove('show');
+
+            // 更新UI
+            updateMemberCheckbox(teamId);
+            renderOptions();
+        }
+
+        // 添加选项（带同步）
+        function addOptionSync(option) {
+            if (!options.includes(option)) {
+                options.push(option);
+
+                // 同步到其他用户
+                if (isConnected) {
+                    broadcast({
+                        type: 'add_option',
+                        roomId: currentRoomId,
+                        userId: currentUserId,
+                        option: option,
+                        userName: '我',
+                        timestamp: Date.now()
+                    });
+                }
+            }
+        }
+
+        // 移除选项（带同步）
+        function removeOptionSync(option) {
+            const index = options.indexOf(option);
+            if (index > -1) {
+                options.splice(index, 1);
+
+                // 同步到其他用户
+                if (isConnected) {
+                    broadcast({
+                        type: 'remove_option',
+                        roomId: currentRoomId,
+                        userId: currentUserId,
+                        option: option,
+                        userName: '我',
+                        timestamp: Date.now()
+                    });
+                }
+            }
+        }
+
+        // 手动添加选项
+        function addManualOption() {
+            const input = document.getElementById('manual-input');
+            const value = input.value.trim();
+
+            if (!value) {
+                showError('请输入选项内容');
+                return;
+            }
+
+            // 检查是否已在选项列表中
+            if (options.includes(value)) {
+                showError('该选项已存在');
+                return;
+            }
+
+            // 检查是否在团队成员中
+            let foundInTeam = false;
+            for (let teamId in teams) {
+                if (teams[teamId].includes(value)) {
+                    foundInTeam = true;
+                    // 自动选中该成员
+                    if (!teamStates[teamId].members[value]) {
+                        teamStates[teamId].members[value] = true;
+                        teamStates[teamId].active = true;
+                        document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.add('active');
+                        document.getElementById(`${teamId}-members`).classList.add('show');
+                        updateMemberCheckbox(teamId);
+                    }
+                    break;
+                }
+            }
+
+            addOptionSync(value);
+            renderOptions();
+            clearInput();
+            hideError();
+        }
+
+        // 清空输入框
+        function clearInput() {
+            document.getElementById('manual-input').value = '';
+        }
+
+        // 移除选项
+        function removeOption(index) {
+            const option = options[index];
+            options.splice(index, 1);
+
+            // 检查是否在团队成员中
+            for (let teamId in teams) {
+                if (teams[teamId].includes(option) && teamStates[teamId].members[option]) {
+                    teamStates[teamId].members[option] = false;
+                    updateMemberCheckbox(teamId);
+
+                    // 检查团队是否还有选中的成员
+                    const hasSelected = teams[teamId].some(m => teamStates[teamId].members[m]);
+                    if (!hasSelected) {
+                        teamStates[teamId].active = false;
+                        document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.remove('active');
+                        document.getElementById(`${teamId}-members`).classList.remove('show');
+                    }
+                    break;
+                }
+            }
+
+            // 同步移除
+            if (isConnected) {
+                broadcast({
+                    type: 'remove_option',
+                    roomId: currentRoomId,
+                    userId: currentUserId,
+                    option: option,
+                    userName: '我',
+                    timestamp: Date.now()
+                });
+            }
+
+            renderOptions();
+        }
+
+        // 清空所有选项
+        function clearAllOptions() {
+            options = [];
+
+            // 清空所有团队选中状态
+            for (let teamId in teamStates) {
+                teamStates[teamId].active = false;
+                Object.keys(teamStates[teamId].members).forEach(member => {
+                    teamStates[teamId].members[member] = false;
+                });
+                document.querySelector(`.team-btn[data-team="${teamId}"]`).classList.remove('active');
+                document.getElementById(`${teamId}-members`).classList.remove('show');
+                updateMemberCheckbox(teamId);
+            }
+
+            // 同步清空
+            if (isConnected) {
+                broadcast({
+                    type: 'clear_options',
+                    roomId: currentRoomId,
+                    userId: currentUserId,
+                    userName: '我',
+                    timestamp: Date.now()
+                });
+            }
+
+            renderOptions();
+            hideError();
+        }
+
+        // 渲染选项列表
+        function renderOptions() {
+            const list = document.getElementById('options-list');
+            const count = document.getElementById('options-count');
+
+            count.textContent = `${options.length} 个选项`;
+
+            if (options.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-result">
+                        <i>📭</i>
+                        <p>暂无选项</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+            options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                div.innerHTML = `
+                    <span class="index">${index + 1}</span>
+                    <span class="content">${option}</span>
+                    <button class="remove" onclick="removeOption(${index})">×</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => {
+                hideError();
+            }, 3000);
+        }
+
+        // 隐藏错误信息
+        function hideError() {
+            document.getElementById('error-message').classList.remove('show');
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.classList.add('show');
+            setTimeout(() => {
+                successDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        // 开始抽签
+        function startDraw() {
+            const drawCountInput = document.getElementById('draw-count');
+            const drawCount = parseInt(drawCountInput.value);
+
+            // 验证
+            if (options.length === 0) {
+                showError('请先添加选项');
+                return;
+            }
+
+            if (!drawCount || drawCount <= 0) {
+                showError('请输入有效的抽取数量');
+                return;
+            }
+
+            if (drawCount > options.length) {
+                showError(`抽取数量不能超过选项总数（${options.length}）`);
+                return;
+            }
+
+            hideError();
+
+            // 开始抽签动画
+            showDrawAnimation(drawCount);
+        }
+
+        // 显示抽签动画
+        async function showDrawAnimation(count) {
+            const overlay = document.getElementById('overlay');
+            const animationDiv = document.getElementById('draw-animation');
+            const statusDiv = document.getElementById('draw-status');
+            const progressDiv = document.getElementById('draw-progress');
+
+            overlay.classList.add('show');
+            animationDiv.innerHTML = '';
+            progressDiv.innerHTML = '';
+
+            // 创建卡片堆
+            const cardHeight = 80;
+            const maxCards = Math.min(20, options.length);
+
+            for (let i = 0; i < maxCards; i++) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.top = `${i * 3}px`;
+                card.style.left = `${i * 2}px`;
+                card.style.zIndex = maxCards - i;
+                card.textContent = '👤';
+                animationDiv.appendChild(card);
+            }
+
+            // 抽签动画
+            statusDiv.textContent = '正在抽签...';
+            const cards = document.querySelectorAll('.deck .card');
+
+            for (let i = 0; i < 8; i++) {
+                await sleep(300);
+                cards.forEach((card, index) => {
+                    card.classList.add('shuffling');
+                    setTimeout(() => {
+                        card.classList.remove('shuffling');
+                    }, 300);
+                });
+            }
+
+            await sleep(500);
+
+            // 随机抽取
+            const shuffled = [...options].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, count);
+
+            statusDiv.textContent = `正在抽取 ${count} 个选项...`;
+
+            for (let i = 0; i < selected.length; i++) {
+                await sleep(800);
+                statusDiv.textContent = `正在抽取第 ${i + 1}/${count} 个选项...`;
+
+                // 添加到进度区
+                const miniCard = document.createElement('div');
+                miniCard.className = 'drawn-card-mini';
+                miniCard.textContent = selected[i];
+                progressDiv.appendChild(miniCard);
+            }
+
+            await sleep(500);
+            statusDiv.textContent = '抽签完成！';
+
+            await sleep(1000);
+
+            // 关闭遮罩并显示结果
+            overlay.classList.remove('show');
+            showResults(selected);
+        }
+
+        // 显示结果
+        function showResults(results) {
+            const container = document.getElementById('result-cards');
+            container.innerHTML = '';
+
+            results.forEach((result, index) => {
+                setTimeout(() => {
+                    const card = document.createElement('div');
+                    card.className = 'result-card';
+                    card.innerHTML = `
+                        <div class="card-index">${index + 1}</div>
+                        <div class="card-content">${result}</div>
+                    `;
+                    container.appendChild(card);
+                }, index * 200);
+            });
+
+            // 通知其他客户端抽签完成
+            if (isConnected) {
+                broadcast({
+                    type: 'draw_result',
+                    roomId: currentRoomId,
+                    userId: currentUserId,
+                    userName: '我',
+                    results: results,
+                    resultCount: results.length,
+                    timestamp: Date.now()
+                });
+            }
+        }
+
+        // 睡眠函数
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 生成二维码
+        function showQRCode() {
+            const roomId = document.getElementById('room-id').value.trim();
+            if (!roomId) {
+                showError('请先输入房间ID');
+                return;
+            }
+
+            // 使用局域网服务器地址
+            const baseUrl = 'http://10.0.20.89:5000';
+
+            // 构建快速加入页面的URL，包含房间ID参数
+            const quickAddUrl = `${baseUrl}/lottery-quick-add.html?room=${encodeURIComponent(roomId)}`;
+
+            console.log('快速加入页面URL:', quickAddUrl);
+
+            // 使用在线API生成二维码
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(quickAddUrl)}`;
+
+            // 创建弹窗
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 3000;
+            `;
+
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = `
+                background: white;
+                padding: 40px;
+                border-radius: 20px;
+                text-align: center;
+                max-width: 400px;
+                animation: slideUp 0.3s ease;
+            `;
+
+            modalContent.innerHTML = `
+                <h3 style="margin-bottom: 20px; color: #333;">📱 扫码快速加入抽签</h3>
+                <img src="${qrApiUrl}" alt="二维码" style="width: 200px; height: 200px; margin-bottom: 20px;">
+                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
+                    扫描二维码，输入名字即可加入抽签
+                </p>
+                <p style="font-size: 12px; color: #999; margin-bottom: 20px; word-break: break-all;">
+                    房间ID: ${roomId}
+                </p>
+                <div style="font-size: 11px; color: #666; margin-bottom: 15px; padding: 10px; background: #f5f5f5; border-radius: 8px; text-align: left;">
+                    <strong style="display: block; margin-bottom: 5px;">💡 使用说明：</strong>
+                    1. 将此页面部署到服务器<br>
+                    2. 扫码后跳转到添加页面<br>
+                    3. 输入名字即可加入抽签
+                </div>
+                <button onclick="document.body.lastChild.remove()"
+                        style="padding: 10px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                               color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold;">
+                    关闭
+                </button>
+            `;
+
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+
+            // 点击遮罩关闭
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+        }
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>

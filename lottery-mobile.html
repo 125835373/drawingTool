@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>添加选项 - 移动端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 15px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 10px 20px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f44336;
+        }
+
+        .status-dot.connected {
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-input-group {
+            margin-bottom: 25px;
+        }
+
+        .room-input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .room-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .room-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .connect-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .connect-btn:active {
+            transform: translateY(0);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .option-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .option-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .add-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-add-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .quick-btn {
+            padding: 12px 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .quick-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .quick-btn:active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .team-header h3 {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .team-header .select-all {
+            font-size: 12px;
+            color: #667eea;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .message.info {
+            background: #e3f2fd;
+            color: #1976D2;
+        }
+
+        .options-preview {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .options-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .options-preview-header h3 {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .options-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .options-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .option-tag {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .option-tag .remove {
+            width: 18px;
+            height: 18px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        /* Loading动画 */
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 抽签结果弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .modal-header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .modal-body {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-cards-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .result-card-mini {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .modal-footer {
+            text-align: center;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 防止iOS回弹 */
+        .no-bounce {
+            overscroll-behavior-y: contain;
+        }
+    </style>
+</head>
+<body class="no-bounce">
+    <div class="container">
+        <div class="header">
+            <h1>👤 添加抽签选项</h1>
+            <p>移动端快速输入</p>
+            <div class="status-bar">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">未连接</span>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <!-- 房间连接 -->
+            <div class="room-input-group">
+                <label>房间ID</label>
+                <input type="text" class="room-input" id="room-id" placeholder="输入房间ID" value="">
+                <button class="connect-btn" onclick="connectToRoom()" id="connect-btn">
+                    连接房间
+                </button>
+            </div>
+
+            <!-- 消息提示 -->
+            <div class="message" id="message"></div>
+
+            <!-- 手动输入 -->
+            <div class="input-group">
+                <label>添加选项</label>
+                <input type="text" class="option-input" id="option-input" placeholder="输入姓名或选项内容">
+                <button class="add-btn" onclick="addOption()" id="add-btn" disabled>
+                    添加到抽签池
+                </button>
+            </div>
+
+            <!-- 已添加选项预览 -->
+                <div class="options-preview-header">
+                    <h3>我已添加的选项</h3>
+                    <span class="options-count" id="my-options-count">0</span>
+                </div>
+                <div class="options-tags" id="my-options">
+                    <div class="empty-state">暂无添加的选项</div>
+                </div>
+                <button class="connect-btn" style="background: #f44336; margin-top: 15px;" onclick="clearMyOptions()">
+                    清空我的选项
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>扫码即可快速添加选项</p>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 抽签结果弹窗 -->
+    <div class="modal-overlay" id="draw-result-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🎉 抽签完成</h2>
+                <p id="modal-user-name"></p>
+            </div>
+            <div class="modal-body">
+                <div class="result-cards-mini" id="modal-result-cards">
+                    <!-- 结果卡片将在这里动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeDrawResultModal()">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PieSocket配置
+        const piesocketConfig = {
+            cluster: 'blr2',
+            key: 'eJBsVVbru5zjJ8Qm5yGkL8bu4pKyqP62vsq9pCPg',
+            channel: 1,
+            notifySelf: true
+        };
+
+        // 团队数据（已移除快捷选择功能）
+        const teams = {
+            product: ['杭晨', '徐梅梅', '洪海波', '李佳培', '冯雷', '徐海燕', '徐颖异'],
+            develop: ['程蕲', '陶都', '锁友', '杜永伍', '高大奎', '赵大暑', '于沈烨', '李瑞', '林家欣', '李良俊'],
+            project: ['李奥', '鞠春泉', '李明明', '刘云鹏', '刘振宇', '谈慈', '刘芳秀', '高涵', '兰博文', '杨轩', '钱艾明', '吕哲祺', '赵富扬', '曹佳岱', '周志辉', '卓祥芝', '阚雪伟', '李晖']
+        };
+
+        // 状态变量
+        let websocket = null;
+        let currentRoomId = '';
+        let currentUserId = 'mobile_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let isConnected = false;
+        let myOptions = [];
+
+        // 心跳和重连机制
+        let heartbeatInterval = null;
+        let reconnectInterval = null;
+        let reconnectAttempts = 0;
+        let maxReconnectAttempts = 10;
+        let reconnectDelay = 3000; // 初始重连延迟3秒
+
+        // 初始化
+        function init() {
+            // 检查URL中是否有房间ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            if (roomFromUrl) {
+                document.getElementById('room-id').value = roomFromUrl;
+                connectToRoom();
+            }
+
+            // 输入框回车事件
+            document.getElementById('option-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addOption();
+                }
+            });
+        }
+
+        // 渲染快捷按钮（已移除）
+        function renderQuickButtons() {
+            // 快捷选择功能已移除
+        }
+
+        // 连接到房间
+        function connectToRoom() {
+            const roomId = document.getElementById('room-id').value.trim();
+
+            if (!roomId) {
+                showMessage('请输入房间ID', 'error');
+                return;
+            }
+
+            currentRoomId = roomId;
+
+            // 清除现有的重连定时器
+            clearReconnect();
+
+            // 关闭现有连接
+            if (websocket) {
+                websocket.close();
+            }
+
+            // 更新按钮状态
+            const connectBtn = document.getElementById('connect-btn');
+            connectBtn.innerHTML = '<span class="loading"></span> 连接中...';
+            connectBtn.disabled = true;
+
+            try {
+                // 使用正确的URL格式
+                const wsUrl = `wss://free.blr2.piesocket.com/v3/1?api_key=eJBsVVbru5zjJ8Qm5yGkL8bu4pKyqP62vsq9pCPg&notify_self=1`;
+                websocket = new WebSocket(wsUrl);
+
+                websocket.onopen = function() {
+                    isConnected = true;
+                    reconnectAttempts = 0;
+                    updateConnectionStatus(true);
+
+                    // 静默连接成功，不显示成功消息
+                    console.log(`已连接到房间：${roomId}`);
+
+                    // 启动心跳检测
+                    startHeartbeat();
+
+                    // 广播加入房间消息
+                    broadcast({
+                        type: 'join',
+                        roomId: roomId,
+                        userId: currentUserId,
+                        platform: 'mobile',
+                        timestamp: Date.now()
+                    });
+
+                    // 恢复按钮状态
+                    connectBtn.textContent = '重新连接';
+                    connectBtn.disabled = false;
+                    document.getElementById('add-btn').disabled = false;
+                };
+
+                websocket.onmessage = function(event) {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleMessage(message);
+                    } catch (e) {
+                        console.error('消息解析失败:', e);
+                    }
+                };
+
+                websocket.onerror = function(error) {
+                    console.error('WebSocket错误:', error);
+                    // 静默处理错误，不显示错误消息，避免用户困惑
+                    // WebSocket的错误处理通常会在onclose中统一处理
+                };
+
+                websocket.onclose = function() {
+                    // 只有在曾经连接成功过的情况下才显示断开消息
+                    if (isConnected) {
+                        showMessage('连接已断开', 'error');
+                    }
+
+                    isConnected = false;
+                    updateConnectionStatus(false);
+                    stopHeartbeat();
+
+                    // 尝试重连
+                    attemptReconnect();
+
+                    connectBtn.textContent = '重新连接';
+                    connectBtn.disabled = false;
+                };
+
+            } catch (error) {
+                console.error('连接错误:', error);
+                showMessage('连接失败：' + error.message, 'error');
+                connectBtn.textContent = '连接房间';
+                connectBtn.disabled = false;
+            }
+        }
+
+        // 启动心跳检测
+        function startHeartbeat() {
+            stopHeartbeat(); // 清除现有心跳
+
+            heartbeatInterval = setInterval(() => {
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(JSON.stringify({
+                        type: 'heartbeat',
+                        userId: currentUserId,
+                        platform: 'mobile',
+                        timestamp: Date.now()
+                    }));
+                }
+            }, 30000); // 每30秒发送一次心跳
+        }
+
+        // 停止心跳检测
+        function stopHeartbeat() {
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        }
+
+        // 尝试重连
+        function attemptReconnect() {
+            if (reconnectAttempts >= maxReconnectAttempts) {
+                showMessage('重连失败，请手动重新连接', 'error');
+                return;
+            }
+
+            reconnectAttempts++;
+            const delay = reconnectDelay * Math.pow(1.5, reconnectAttempts - 1); // 指数退避
+
+            console.log(`第 ${reconnectAttempts} 次尝试重连，延迟 ${Math.round(delay / 1000)} 秒...`);
+
+            reconnectInterval = setTimeout(() => {
+                if (!isConnected && currentRoomId) {
+                    showMessage(`正在重连... (${reconnectAttempts}/${maxReconnectAttempts})`, 'info');
+                    connectToRoom();
+                }
+            }, delay);
+        }
+
+        // 清除重连定时器
+        function clearReconnect() {
+            if (reconnectInterval) {
+                clearTimeout(reconnectInterval);
+                reconnectInterval = null;
+            }
+        }
+
+        // 更新连接状态
+        function updateConnectionStatus(connected) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+
+            if (connected) {
+                dot.classList.add('connected');
+                text.textContent = '已连接';
+            } else {
+                dot.classList.remove('connected');
+                text.textContent = '未连接';
+            }
+        }
+
+        // 处理收到的消息
+        function handleMessage(message) {
+            console.log('收到消息:', message);
+
+            // 忽略自己发送的消息
+            if (message.userId === currentUserId) {
+                console.log('忽略自己发送的消息');
+                return;
+            }
+
+            // 只处理同一房间的消息
+            if (message.roomId !== currentRoomId) {
+                console.log('忽略其他房间的消息:', message.roomId);
+                return;
+            }
+
+            console.log('处理消息类型:', message.type);
+
+            switch (message.type) {
+                case 'add_option':
+                    showToast(`有人添加了选项：${message.option}`);
+                    break;
+                case 'remove_option':
+                    showToast(`有人移除了选项：${message.option}`);
+                    break;
+                case 'clear_options':
+                    showToast('有人清空了所有选项');
+                    break;
+                case 'sync_options':
+                    console.log(`收到同步请求，当前选项数：${message.options ? message.options.length : 0}`);
+                    break;
+
+                case 'draw_result':
+                    console.log('收到抽签结果，准备显示弹窗');
+                    console.log('抽签结果详情:', message);
+                    // 显示抽签结果弹窗
+                    showDrawResultModal(message.userName, message.resultCount, message.results);
+                    break;
+            }
+        }
+
+        // 广播消息
+        function broadcast(message) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            try {
+                websocket.send(JSON.stringify(message));
+            } catch (error) {
+                console.error('发送消息失败:', error);
+            }
+        }
+
+        // 手动添加选项
+        function addOption() {
+            const input = document.getElementById('option-input');
+            const value = input.value.trim();
+
+            if (!value) {
+                showMessage('请输入选项内容', 'error');
+                return;
+            }
+
+            if (myOptions.includes(value)) {
+                showMessage('该选项已添加', 'error');
+                return;
+            }
+
+            addOptionSync(value);
+            input.value = '';
+            input.focus();
+        }
+
+        // 快捷添加选项（已移除）
+        function addQuickOption(option) {
+            // 快捷选择功能已移除
+        }
+
+        // 添加选项并同步
+        function addOptionSync(option) {
+            myOptions.push(option);
+
+            // 同步到其他用户
+            if (isConnected) {
+                broadcast({
+                    type: 'add_option',
+                    roomId: currentRoomId,
+                    userId: currentUserId,
+                    option: option,
+                    userName: '手机用户',
+                    platform: 'mobile',
+                    timestamp: Date.now()
+                });
+            }
+
+            updateMyOptions();
+            showMessage(`已添加：${option}`, 'success');
+        }
+
+        // 移除选项
+        function removeOption(option) {
+            const index = myOptions.indexOf(option);
+            if (index > -1) {
+                myOptions.splice(index, 1);
+
+                // 同步到其他用户
+                if (isConnected) {
+                    broadcast({
+                        type: 'remove_option',
+                        roomId: currentRoomId,
+                        userId: currentUserId,
+                        option: option,
+                        userName: '手机用户',
+                        platform: 'mobile',
+                        timestamp: Date.now()
+                    });
+                }
+
+                updateMyOptions();
+                showMessage(`已移除：${option}`, 'info');
+            }
+        }
+
+        // 清空我的选项
+        function clearMyOptions() {
+            if (myOptions.length === 0) {
+                showMessage('没有可清空的选项', 'info');
+                return;
+            }
+
+            if (!confirm(`确定要清空已添加的 ${myOptions.length} 个选项吗？`)) {
+                return;
+            }
+
+            // 同步清空
+            if (isConnected) {
+                broadcast({
+                    type: 'clear_options',
+                    roomId: currentRoomId,
+                    userId: currentUserId,
+                    userName: '手机用户',
+                    platform: 'mobile',
+                    timestamp: Date.now()
+                });
+            }
+
+            myOptions = [];
+            updateMyOptions();
+            showMessage('已清空所有选项', 'success');
+        }
+
+        // 全部添加团队成员（已移除）
+        function selectAllTeam(teamId) {
+            // 快捷选择功能已移除
+        }
+
+        // 更新我的选项列表
+        function updateMyOptions() {
+            const container = document.getElementById('my-options');
+            const countEl = document.getElementById('my-options-count');
+
+            countEl.textContent = myOptions.length;
+
+            if (myOptions.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无添加的选项</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            myOptions.forEach(option => {
+                const tag = document.createElement('div');
+                tag.className = 'option-tag';
+                tag.innerHTML = `
+                    <span>${option}</span>
+                    <button class="remove" onclick="removeOption('${option}')">×</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type} show`;
+
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // 显示Toast提示
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 显示抽签结果弹窗
+        function showDrawResultModal(userName, resultCount, results) {
+            console.log('准备显示抽签结果弹窗:', { userName, resultCount, results });
+
+            const modal = document.getElementById('draw-result-modal');
+            const userNameEl = document.getElementById('modal-user-name');
+            const resultCardsEl = document.getElementById('modal-result-cards');
+
+            if (!modal || !userNameEl || !resultCardsEl) {
+                console.error('弹窗元素未找到:', { modal, userNameEl, resultCardsEl });
+                return;
+            }
+
+            userNameEl.textContent = userName ? `${userName} 完成了抽签` : '有人完成了抽签';
+
+            resultCardsEl.innerHTML = '';
+            if (results && results.length > 0) {
+                results.forEach((result, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'result-card-mini';
+                    card.innerHTML = `<span>${index + 1}. ${result}</span>`;
+                    resultCardsEl.appendChild(card);
+                });
+            } else {
+                resultCardsEl.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #666;">暂无抽签结果</div>';
+            }
+
+            console.log('添加 show 类到弹窗');
+            modal.classList.add('show');
+
+            // 确保弹窗在最上层
+            modal.style.zIndex = '3000';
+        }
+
+        // 关闭抽签结果弹窗
+        function closeDrawResultModal() {
+            const modal = document.getElementById('draw-result-modal');
+            if (modal) {
+                console.log('关闭抽签结果弹窗');
+                modal.classList.remove('show');
+            }
+        }
+
+        // 初始化
+        function init() {
+            console.log('初始化移动端抽签页面');
+
+            // 绑定事件
+            document.getElementById('connect-btn').addEventListener('click', connectToRoom);
+            document.getElementById('add-btn').addEventListener('click', addOption);
+            document.getElementById('clear-btn').addEventListener('click', clearMyOptions);
+            document.getElementById('option-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addOption();
+                }
+            });
+
+            // 确保弹窗元素存在
+            const modal = document.getElementById('draw-result-modal');
+            const closeBtn = document.querySelector('.modal-btn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeDrawResultModal);
+            }
+
+            // 检查URL中是否有房间ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            if (roomFromUrl) {
+                document.getElementById('room-id').value = roomFromUrl;
+                connectToRoom();
+            }
+
+            console.log('移动端抽签页面初始化完成');
+        }
+
+        init();
+    </script>
+</body>
+</html>

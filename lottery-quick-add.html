@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>快速加入抽签</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 成功状态 */
+        .success-container {
+            text-align: center;
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-20px);
+            }
+            60% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .success-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .success-btn {
+            padding: 12px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        .toast.success {
+            background: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <!-- 表单容器 -->
+    <div class="container" id="form-container">
+        <div class="header">
+            <div class="icon">🎯</div>
+            <h1 class="title">加入抽签</h1>
+            <p class="subtitle">输入您的名字，快速加入抽签</p>
+        </div>
+
+        <div class="form-group">
+            <label class="label">您的名字</label>
+            <input type="text" class="input" id="name-input" placeholder="请输入您的名字" maxlength="20">
+        </div>
+
+        <button class="submit-btn" id="submit-btn" onclick="submitName()">
+            提交加入
+        </button>
+    </div>
+
+    <!-- 成功容器 -->
+    <div class="container success-container" id="success-container">
+        <div class="success-icon">✅</div>
+        <h2 class="success-title">加入成功！</h2>
+        <p class="success-message" id="success-message"></p>
+        <button class="success-btn" onclick="resetForm()">返回</button>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 获取URL参数中的房间ID
+        function getRoomId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('room') || '22'; // 默认房间ID
+        }
+
+        // WebSocket连接
+        let websocket = null;
+        let isConnected = false;
+
+        function connectWebSocket() {
+            const roomId = getRoomId();
+            const wsUrl = `wss://free.blr2.piesocket.com/v3/1?api_key=eJBsVVbru5zjJ8Qm5yGkL8bu4pKyqP62vsq9pCPg&notify_self=1`;
+
+            try {
+                websocket = new WebSocket(wsUrl);
+
+                websocket.onopen = function() {
+                    isConnected = true;
+                    console.log('WebSocket连接成功');
+                };
+
+                websocket.onclose = function() {
+                    isConnected = false;
+                    console.log('WebSocket连接关闭');
+                };
+
+                websocket.onerror = function(error) {
+                    console.error('WebSocket错误:', error);
+                    isConnected = false;
+                };
+
+            } catch (error) {
+                console.error('连接错误:', error);
+                isConnected = false;
+            }
+        }
+
+        // 提交名字
+        function submitName() {
+            const nameInput = document.getElementById('name-input');
+            const name = nameInput.value.trim();
+
+            // 验证
+            if (!name) {
+                showToast('请输入您的名字', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            if (name.length < 1) {
+                showToast('名字至少需要1个字符', 'error');
+                return;
+            }
+
+            if (!isConnected) {
+                showToast('连接中，请稍后...', 'error');
+                return;
+            }
+
+            // 更新按钮状态
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>提交中...';
+
+            // 发送添加选项消息
+            const message = {
+                type: 'add_option',
+                roomId: getRoomId(),
+                userId: 'quickadd_' + Date.now(),
+                option: name,
+                userName: name,
+                platform: 'quick_add',
+                timestamp: Date.now()
+            };
+
+            try {
+                websocket.send(JSON.stringify(message));
+
+                // 显示成功状态
+                setTimeout(() => {
+                    document.getElementById('form-container').style.display = 'none';
+                    document.getElementById('success-container').style.display = 'block';
+                    document.getElementById('success-message').textContent = `${name} 已成功加入抽签！`;
+                }, 500);
+
+            } catch (error) {
+                console.error('发送失败:', error);
+                showToast('发送失败，请重试', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交加入';
+            }
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('name-input').value = '';
+            document.getElementById('success-container').style.display = 'none';
+            document.getElementById('form-container').style.display = 'block';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('submit-btn').textContent = '提交加入';
+            document.getElementById('name-input').focus();
+        }
+
+        // 显示Toast提示
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.className = `toast ${type} show`;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 回车提交
+        document.getElementById('name-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitName();
+            }
+        });
+
+        // 初始化
+        connectWebSocket();
+        document.getElementById('name-input').focus();
+    </script>
+</body>
+</html>
